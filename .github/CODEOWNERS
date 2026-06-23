@@ -1,0 +1,10 @@
+* @Tide-Trends
+
+# Architecture and production readiness controls
+/LUMEN_MASTER_TECHNICAL_SPEC.md @Tide-Trends
+/LUMEN_UI_ARCHITECTURE.md @Tide-Trends
+/LUMEN_REPO_BLUEPRINT.md @Tide-Trends
+/docs/adr/ @Tide-Trends
+/docs/contracts/ @Tide-Trends
+/docs/data/ @Tide-Trends
+/docs/production/ @Tide-Trends

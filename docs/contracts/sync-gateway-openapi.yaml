@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: Lumen Sync Gateway API
+  version: 1.0.0
+  description: |
+    Contract for provider sync, playlist ingestion, canonical song matching,
+    and tab document retrieval metadata.
+
+servers:
+  - url: https://api.lumen.app
+    description: Production
+  - url: https://staging-api.lumen.app
+    description: Staging
+
+paths:
+  /v1/providers/{provider}/connect:
+    post:
+      summary: Start provider OAuth connect flow
+      parameters:
+        - $ref: "#/components/parameters/provider"
+      responses:
+        "200":
+          description: OAuth launch details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [authorizationUrl, state]
+                properties:
+                  authorizationUrl:
+                    type: string
+                    format: uri
+                  state:
+                    type: string
+
+  /v1/providers/{provider}/sync/library:
+    post:
+      summary: Trigger async provider library sync
+      parameters:
+        - $ref: "#/components/parameters/provider"
+      responses:
+        "202":
+          description: Sync accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId, status]
+                properties:
+                  jobId:
+                    type: string
+                  status:
+                    type: string
+                    enum: [queued]
+
+  /v1/sync/jobs/{jobId}:
+    get:
+      summary: Get sync job status
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncJob"
+
+  /v1/songs/match:
+    post:
+      summary: Resolve canonical song identity for imported track
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SongMatchRequest"
+      responses:
+        "200":
+          description: Canonical match result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SongMatchResponse"
+
+  /v1/songs/{songId}/tabs:
+    get:
+      summary: List available tab documents by ranked provider
+      parameters:
+        - name: songId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tab options
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [songId, tabs]
+                properties:
+                  songId:
+                    type: string
+                  tabs:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TabOption"
+
+  /v1/songs/{songId}/now-playing:
+    post:
+      summary: Update currently playing state for cross-device continuity
+      parameters:
+        - name: songId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [positionMs, playbackState]
+              properties:
+                positionMs:
+                  type: integer
+                  minimum: 0
+                playbackState:
+                  type: string
+                  enum: [playing, paused, stopped]
+                sectionId:
+                  type: string
+      responses:
+        "204":
+          description: State accepted
+
+components:
+  parameters:
+    provider:
+      name: provider
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [apple_music, spotify, ug_pro, fallback]
+
+  schemas:
+    SyncJob:
+      type: object
+      required: [jobId, status, createdAt]
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        resultSummary:
+          type: object
+          properties:
+            tracksImported:
+              type: integer
+            tracksMatched:
+              type: integer
+            tabsResolved:
+              type: integer
+
+    SongMatchRequest:
+      type: object
+      required: [title, artist]
+      properties:
+        title:
+          type: string
+        artist:
+          type: string
+        album:
+          type: string
+        durationMs:
+          type: integer
+        isrc:
+          type: string
+
+    SongMatchResponse:
+      type: object
+      required: [matched, confidence]
+      properties:
+        matched:
+          type: boolean
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        songId:
+          type: string
+        reason:
+          type: string
+
+    TabOption:
+      type: object
+      required: [tabId, provider, rank, qualityScore]
+      properties:
+        tabId:
+          type: string
+        provider:
+          type: string
+          enum: [ug_pro, licensed, fallback]
+        rank:
+          type: integer
+          minimum: 1
+        qualityScore:
+          type: number
+          minimum: 0
+          maximum: 1
+        tuning:
+          type: string
+        key:
+          type: string
+        hasStems:
+          type: boolean

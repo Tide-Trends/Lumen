@@ -1,0 +1,25 @@
+# Xcode / macOS
+.DS_Store
+*.swp
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build artifacts
+build/
+DerivedData/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Fastlane / misc
+fastlane/report.xml
+fastlane/Preview.html
+*.log
