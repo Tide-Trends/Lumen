@@ -23,3 +23,8 @@ DerivedData/
 fastlane/report.xml
 fastlane/Preview.html
 *.log
+
+# Video processing output (large media files)
+hawaii_output/
+tools/gopro-color-correct/samples/
+tools/gopro-color-correct/__pycache__/

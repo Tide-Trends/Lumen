@@ -1,0 +1,44 @@
+# GoPro / Hawaii color correction presets
+# Each preset defines an ffmpeg video filter chain (vf).
+
+tropical:
+  description: "Bright tropical daylight — warm skin tones, punchy blues and greens"
+  filters: >-
+    eq=contrast=1.08:brightness=0.02:saturation=1.18:gamma=0.96,
+    colorbalance=rm=0.04:gm=-0.01:bm=-0.03,
+    vibrance=intensity=0.25
+
+underwater:
+  description: "Underwater red-channel recovery — reduces blue/green cast"
+  filters: >-
+    colorchannelmixer=rr=1.45:rg=0.08:rb=0:gr=0.05:gg=0.95:gb=-0.05:br=0.15:bg=0.05:bb=0.72,
+    colorbalance=rs=0.18:gs=-0.06:bs=-0.20:rm=0.10:bm=-0.08,
+    eq=contrast=1.12:brightness=0.03:saturation=1.35
+
+gopro_flat:
+  description: "GoPro Protune Flat profile — restore contrast and saturation"
+  filters: >-
+    curves=preset=lighter,
+    eq=contrast=1.18:brightness=0.04:saturation=1.25:gamma=0.92,
+    vibrance=intensity=0.35
+
+gopro_natural:
+  description: "Light touch-up for GoPro Natural/GoPro color mode"
+  filters: >-
+    eq=contrast=1.05:brightness=0.01:saturation=1.08,
+    colorcorrect=rl=0.02:bl=-0.02,
+    vibrance=intensity=0.15
+
+sunset:
+  description: "Golden hour / sunset warmth"
+  filters: >-
+    colorbalance=rm=0.08:gm=0.02:bm=-0.06:rh=0.05,
+    eq=contrast=1.06:saturation=1.12:gamma=0.98,
+    curves=r='0/0 0.5/0.52 1/1':g='0/0 0.5/0.48 1/1'
+
+snorkel:
+  description: "Shallow water / snorkeling — moderate underwater correction"
+  filters: >-
+    colorchannelmixer=rr=1.25:rg=0.05:gr=0.03:gg=0.98:gb=-0.03:br=0.10:bg=0.03:bb=0.85,
+    colorbalance=rs=0.10:bs=-0.12:rm=0.06:bm=-0.05,
+    eq=contrast=1.08:saturation=1.22
